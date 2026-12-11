@@ -149,11 +149,44 @@ a.join{display:inline-block;background:var(--accent);color:var(--accent-ink);tex
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:8px 14px;border-radius:999px;font-size:13px;z-index:20;max-width:90vw;text-align:center}
 @media (prefers-reduced-motion:no-preference){.cell{transition:background .12s}}
 
+/* hale */
+.hallbar{display:flex;gap:8px;flex-wrap:wrap}
+.hallbar input{flex:1;min-width:0}
+.halls{display:flex;flex-direction:column;gap:8px}
+.hall{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;text-align:left;width:100%;padding:12px;border-radius:12px}
+.hall .hn{font-weight:600;overflow-wrap:anywhere}
+.hall .hs{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.score{font-family:var(--display);font-weight:800;font-size:20px;font-variant-numeric:tabular-nums;text-align:right;line-height:1;white-space:nowrap}
+.score small{display:block;font-family:var(--body);font-weight:500;font-size:11px;color:var(--muted)}
+.score.s-good{color:var(--good)} .score.s-mid{color:var(--warn)} .score.s-bad{color:#c2410c} .score.s-none{color:var(--bad)}
+.stars{color:var(--ball);letter-spacing:1px;white-space:nowrap}
+.stars i{font-style:normal;color:var(--line)}
+h3.group{font-family:var(--display);font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:6px 0 0}
+.back{align-self:flex-start;padding:4px 0;color:var(--accent);font-weight:600}
+.hallhead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}
+.hallhead h2{overflow-wrap:anywhere}
+.issuesum{display:flex;gap:6px;flex-wrap:wrap}
+.issuesum .pill b{color:var(--warn)}
+.ops{display:flex;flex-direction:column;gap:8px}
+.op{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px}
+.op .top{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
+.op .note{white-space:pre-wrap;overflow-wrap:anywhere}
+.rate{display:flex;flex-direction:column;gap:12px}
+.starpick{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.starpick button{padding:8px 0;font-family:var(--display);font-weight:800;font-size:18px;line-height:1.1}
+.starpick button small{display:block;font-family:var(--body);font-weight:500;font-size:10px;color:var(--muted)}
+.starpick button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.starpick button[aria-pressed=true] small{color:var(--accent-ink)}
+.rate label.f{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);font-weight:500}
+.rate textarea{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:90px;resize:vertical;width:100%}
+.rate .msg{min-height:1.2em;font-size:13px;color:var(--warn);margin:0}
+.hrate{font-size:12px;font-weight:600;white-space:nowrap}
 @media (max-width:640px){
   .brand h1{font-size:18px}
   header .wrap{padding-block:8px}
   nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:15;background:var(--surface);border-top:1px solid var(--line);gap:0;padding:0 env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
-  nav.tabs button{flex:1;border-bottom:0;border-top:3px solid transparent;padding:11px 4px 13px;font-size:13px}
+  nav.tabs button{flex:1;border-bottom:0;border-top:3px solid transparent;padding:11px 2px 13px;font-size:12.5px;line-height:1.2}
+  .rate textarea{font-size:16px}
   nav.tabs button[aria-selected=true]{border-top-color:var(--accent);background:var(--accent-soft)}
   main.wrap{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
   .grid{grid-template-columns:34px repeat(7,minmax(0,1fr));gap:2px}
@@ -193,6 +226,7 @@ a.join{display:inline-block;background:var(--accent);color:var(--accent-ink);tex
       <button role="tab" data-tab="avail" aria-selected="true" id="tab-avail">Moje godziny</button>
       <button role="tab" data-tab="team" aria-selected="false" id="tab-team">Ekipa</button>
       <button role="tab" data-tab="games" aria-selected="false" id="tab-games">Terminy PNH</button>
+      <button role="tab" data-tab="halls" aria-selected="false" id="tab-halls">Hale</button>
     </nav>
   </div>
 </header>
@@ -299,6 +333,22 @@ a.join{display:inline-block;background:var(--accent);color:var(--accent-ink);tex
       </div>
     </details>
   </section>
+
+  <!-- 4. hale -->
+  <section class="panel" id="p-halls" hidden>
+    <div id="hallList">
+      <div class="hallbar">
+        <input type="text" id="hallSearch" placeholder="Szukaj hali, np. Hoża" aria-label="Szukaj hali">
+        <select id="hallSort" aria-label="Kolejność"><option value="best">najlepiej oceniane</option><option value="count">najwięcej opinii</option><option value="az">alfabetycznie</option></select>
+      </div>
+      <div class="halls" id="halls" style="margin-top:12px"></div>
+      <details class="addbox" style="margin-top:14px">
+        <summary>Hali nie ma na liście?</summary>
+        <div><div class="row"><input type="text" id="newHall" maxlength="80" placeholder="Nazwa i ulica, np. Arena Ursynów, Pileckiego 122" style="flex:1"><button id="newHallBtn">Oceń tę halę</button></div></div>
+      </details>
+    </div>
+    <div id="hallView" hidden></div>
+  </section>
 </main>
 <div class="toast" id="toast" hidden role="status"></div>
 
@@ -325,7 +375,7 @@ const slug=s=>s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/�
 const shortDate=s=>{const d=parse(s);return DAYS[dow(s)]+" "+d.getDate()+"."+pad(d.getMonth()+1)};
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 
-const S={players:{},pnh:[],pnhSynced:0,games:[],me:store.get("siatka.me")||null,pin:store.get("siatka.pin")||"",authed:false,db:null,
+const S={players:{},pnh:[],pnhSynced:0,games:[],ratings:{},hall:null,rateOpen:false,draft:null,me:store.get("siatka.me")||null,pin:store.get("siatka.pin")||"",authed:false,db:null,
   tab:"avail",week:0,day:"",win:null,sel:null,levels:new Set(),shown:40};
 let dirty=0,saveTimer=null;
 
@@ -343,7 +393,7 @@ function hasWeek(p,dates){return dates.some(d=>p.days[d]&&p.days[d].length)}
 
 /* ---------- zakładki i tydzień ---------- */
 function setTab(t){S.tab=t;document.querySelectorAll("nav.tabs button").forEach(x=>x.setAttribute("aria-selected",x.dataset.tab===t));
-  ["avail","team","games"].forEach(k=>$("p-"+k).hidden=k!==t);render();window.scrollTo(0,0)}
+  ["avail","team","games","halls"].forEach(k=>$("p-"+k).hidden=k!==t);document.querySelector(".weekbar").hidden=t==="halls";render();window.scrollTo(0,0)}
 document.querySelectorAll("nav.tabs button").forEach(b=>b.addEventListener("click",()=>setTab(b.dataset.tab)));
 function setWeek(w){S.week=Math.max(0,Math.min(MAXW,w));S.day="";S.win=null;S.sel=null;S.shown=40;render()}
 $("wPrev").addEventListener("click",()=>setWeek(S.week-1));
@@ -499,6 +549,7 @@ try{if(window.matchMedia("(min-width:641px)").matches)$("fbox").open=true}catch(
 $("daybar").addEventListener("click",e=>{const b=e.target.closest("[data-day]");if(!b)return;S.day=b.dataset.day;S.win=null;S.shown=40;renderGames()});
 
 function renderGames(){
+  hallCache=null;
   document.querySelectorAll("#levelChips .chip").forEach(b=>b.setAttribute("aria-pressed",S.levels.has(b.dataset.l)));
   const ps=playerList(),dates=weekDates(),inWeek=new Set(dates);
   const anyFilled=ps.some(p=>hasWeek(p,dates));
@@ -542,7 +593,7 @@ function renderGames(){
       <div class="date"><span>${DAYS[dow(g.date)]}</span><b>${d.getDate()}</b><span>${d.toLocaleDateString("pl-PL",{month:"short"}).replace(".","")}</span></div>
       <div class="gmain">
         <div class="gtitle"><span class="time">${esc(g.start)}${g.end?"–"+esc(g.end):""}</span> · ${esc(g.place||"miejsce nieznane")}</div>
-        <div class="meta">${g.level?`<span class="pill">${esc(g.level)}</span>`:""}${g.gender&&g.gender!=="Mieszane"?`<span class="pill">${esc(g.gender)}</span>`:""}${g.coach?`<span class="pill">z trenerem</span>`:""}${g.price!=null?`<span>${g.price===0?"darmowe":Number(g.price).toFixed(2).replace(".",",")+" zł"}</span>`:""}${left!=null?`<span${left<need?' class="short"':""}>${left<=0?`brak miejsc (${g.taken}/${g.total})`:left<need?`tylko ${left} ${left===1?"miejsce":left<5?"miejsca":"miejsc"} (${g.taken}/${g.total})`:`${left} wolnych miejsc (${g.taken}/${g.total})`}</span>`:""}</div>
+        <div class="meta">${hallBadge(g.place)}${g.level?`<span class="pill">${esc(g.level)}</span>`:""}${g.gender&&g.gender!=="Mieszane"?`<span class="pill">${esc(g.gender)}</span>`:""}${g.coach?`<span class="pill">z trenerem</span>`:""}${g.price!=null?`<span>${g.price===0?"darmowe":Number(g.price).toFixed(2).replace(".",",")+" zł"}</span>`:""}${left!=null?`<span${left<need?' class="short"':""}>${left<=0?`brak miejsc (${g.taken}/${g.total})`:left<need?`tylko ${left} ${left===1?"miejsce":left<5?"miejsca":"miejsc"} (${g.taken}/${g.total})`:`${left} wolnych miejsc (${g.taken}/${g.total})`}</span>`:""}</div>
         ${ps.length?`<div class="who-free"><b>Mogą:</b> ${esc(f.yes.join(", ")||"nikt")}${f.no.length?` <span class="no">· nie: ${esc(f.no.join(", "))}</span>`:""}</div>`:""}
       </div>
       <div class="side"><div class="badge">${k}/${ps.length}<small>z nas wolnych</small></div>${link?`<a class="join" href="${esc(link)}" target="_blank" rel="noopener">${g.pnhId?"Zapisz się na PNH":"Otwórz link"}</a>`:""}${g.pnhId?"":`<button class="ghost" data-del="${esc(g.id)}">Usuń</button>`}</div>
@@ -556,6 +607,93 @@ $("addGame").addEventListener("click",async()=>{if(!S.db){toast("Brak połączen
   try{await S.db.doc("games/"+slug(date+"-"+start+"-"+(g.place||"x"))).set(g);toast("Dodano termin");["gPlace","gPrice","gUrl"].forEach(id=>$(id).value="")}
   catch(e){toast("Nie udało się dodać terminu")}});
 
+/* ---------- hale ---------- */
+const ISSUES=["Śliska podłoga","Słabe światło","Zimno","Za ciepło / duszno","Niski sufit","Ciasno przy liniach","Słaba siatka / antenki","Słabe piłki","Brak szatni / pryszniców","Brudno","Zły poziom gry","Za dużo osób","Słaba organizacja","Spóźnione wejście","Trudny dojazd / parking","Za drogo"];
+const STAR_TXT=["tragedia","słabo","tak sobie","ok","dobrze","super"];
+const hallKey=p=>slug(String(p||"")).slice(0,44)||"x";
+function ratingList(){return Object.entries(S.ratings).map(([id,r])=>({id,...r,by:id.split("--")[0]})).filter(r=>r&&r.hall&&Number.isInteger(r.stars))}
+function hallIndex(){const H={};
+  const add=(name,src)=>{if(!name)return;const k=hallKey(name);if(!H[k])H[k]={key:k,name,ops:[],games:0};if(src==="g")H[k].games++};
+  allGames().forEach(g=>add(g.place,"g"));
+  ratingList().forEach(r=>{add(r.hall);const h=H[hallKey(r.hall)];h.ops.push(r);if(!h.games)h.name=r.hall});
+  Object.values(H).forEach(h=>{const n=h.ops.length;h.avg=n?h.ops.reduce((a,r)=>a+r.stars,0)/n:null;
+    const c={};h.ops.forEach(r=>(r.issues||[]).forEach(i=>c[i]=(c[i]||0)+1));h.issues=Object.entries(c).sort((a,b)=>b[1]-a[1]);
+    h.ops.sort((a,b)=>(b.played||"").localeCompare(a.played||"")||(b.updated||0)-(a.updated||0))});
+  return H}
+const fmtAvg=v=>v==null?"–":v.toFixed(1).replace(".",",");
+const scoreCls=v=>v==null?"s-none":v>=4?"s-good":v>=2.5?"s-mid":"s-bad";
+const starStr=n=>"★".repeat(n)+"<i>"+"★".repeat(5-n)+"</i>";
+let hallCache=null;
+function hallBadge(place){if(!place)return"";const h=(hallCache||(hallCache=hallIndex()))[hallKey(place)];if(!h||!h.ops.length)return"";
+  return `<span class="hrate score ${scoreCls(h.avg)}" style="font-size:12px;font-family:var(--body)" title="Nasza ocena hali">★ ${fmtAvg(h.avg)} (${h.ops.length})</span>`}
+function renderHalls(){
+  const H=hallIndex();hallCache=H;
+  if(S.hall){$("hallList").hidden=true;$("hallView").hidden=false;renderHall(H[S.hall]||{key:S.hall,name:S.hallName||S.hall,ops:[],issues:[],avg:null,games:0});return}
+  $("hallList").hidden=false;$("hallView").hidden=true;
+  const q=$("hallSearch").value.trim().toLowerCase(),sort=$("hallSort").value;
+  let list=Object.values(H).filter(h=>!q||h.name.toLowerCase().includes(q));
+  const az=(a,b)=>a.name.localeCompare(b.name,"pl");
+  const rated=list.filter(h=>h.ops.length),rest=list.filter(h=>!h.ops.length).sort((a,b)=>b.games-a.games||az(a,b));
+  rated.sort(sort==="az"?az:sort==="count"?(a,b)=>b.ops.length-a.ops.length||b.avg-a.avg:(a,b)=>b.avg-a.avg||b.ops.length-a.ops.length);
+  const row=h=>`<button class="hall" data-hall="${esc(h.key)}"><span><span class="hn">${esc(h.name)}</span><br><span class="hs">${h.ops.length?`${h.ops.length} ${h.ops.length===1?"opinia":h.ops.length<5?"opinie":"opinii"}${h.issues.length?" · "+esc(h.issues.slice(0,2).map(x=>x[0]).join(", ")):""}`:"jeszcze bez oceny"}${h.games?` · terminy na PNH: ${h.games}`:""}</span></span>
+    <span class="score ${scoreCls(h.avg)}">${h.ops.length?"★ "+fmtAvg(h.avg):"–"}<small>${h.ops.length?"średnia":"oceń"}</small></span></button>`;
+  $("halls").innerHTML=(!list.length?`<div class="empty">${q?"Nie ma takiej hali. Dodaj ją niżej.":"Wczytuję hale…"}</div>`:"")+
+    (rated.length?`<h3 class="group">Ocenione przez nas</h3>`+rated.map(row).join(""):"")+
+    (rest.length?`<h3 class="group">${rated.length?"Jeszcze nieocenione":"Hale z PNH – wybierz, żeby ocenić"}</h3>`+rest.map(row).join(""):"")}
+function renderHall(h){const m=me(),mine=m?h.ops.find(r=>r.by===S.me):null,names=id=>(S.players[id]||{}).name||"Ktoś";
+  if(S.rateOpen&&!S.draft)S.draft=mine?{stars:mine.stars,issues:[...(mine.issues||[])],note:mine.note||"",played:mine.played||today()}:{stars:null,issues:[],note:"",played:today()};
+  const d=S.draft;
+  const form=!S.rateOpen?"":!m?`<div class="card">Żeby ocenić halę, zaloguj się w zakładce „Moje godziny”.</div>`:
+   `<div class="card rate" id="rateForm">
+      <h2>${mine?"Zmień swoją ocenę":"Twoja ocena"}</h2>
+      <div><div class="hint" style="margin-bottom:6px">Ogólnie (0–5)</div>
+        <div class="starpick" role="group" aria-label="Ocena od 0 do 5">${[0,1,2,3,4,5].map(n=>`<button type="button" data-star="${n}" aria-pressed="${d.stars===n}">${n}<small>${STAR_TXT[n]}</small></button>`).join("")}</div></div>
+      <div><div class="hint" style="margin-bottom:6px">Co było nie tak? (zaznacz wszystko, co pasuje)</div>
+        <div class="chips">${ISSUES.map(i=>`<button type="button" class="chip" data-issue="${esc(i)}" aria-pressed="${d.issues.includes(i)}">${esc(i)}</button>`).join("")}</div></div>
+      <label class="f">Opisz własnymi słowami<textarea id="rateNote" maxlength="1500" placeholder="np. podłoga śliska przy jednej linii, szatnie zamknięte, organizator spóźnił się 15 minut">${esc(d.note)}</textarea></label>
+      <label class="f" style="max-width:200px">Kiedy graliście<input type="date" id="ratePlayed" value="${esc(d.played)}" max="${today()}"></label>
+      <p class="msg" id="rateMsg" role="status"></p>
+      <div class="row"><button class="primary" id="rateSave">Zapisz ocenę</button><button id="rateCancel">Anuluj</button>${mine?`<button class="ghost" id="rateDel" style="margin-left:auto">Usuń moją ocenę</button>`:""}</div>
+    </div>`;
+  $("hallView").innerHTML=`<div style="display:flex;flex-direction:column;gap:14px">
+    <button class="ghost back" id="hallBack">‹ Wszystkie hale</button>
+    <div class="card" style="display:flex;flex-direction:column;gap:10px">
+      <div class="hallhead"><div><h2>${esc(h.name)}</h2><div class="hint">${h.ops.length?`${h.ops.length} ${h.ops.length===1?"opinia":h.ops.length<5?"opinie":"opinii"}`:"Nikt z was jeszcze nie ocenił tej hali."}${h.games?` · terminy na PNH w najbliższych tygodniach: ${h.games}`:""}</div></div>
+        <div class="score ${scoreCls(h.avg)}" style="font-size:28px">${h.ops.length?"★ "+fmtAvg(h.avg):"–"}<small>na 5</small></div></div>
+      ${h.issues.length?`<div class="issuesum">${h.issues.map(([i,c])=>`<span class="pill">${esc(i)} <b>×${c}</b></span>`).join("")}</div>`:""}
+      ${S.rateOpen?"":`<div class="row"><button class="primary" id="rateOpen">${mine?"Zmień moją ocenę":"Oceń tę halę"}</button></div>`}
+    </div>
+    ${form}
+    ${h.ops.length?`<div class="ops">${h.ops.map(r=>`<article class="op"><div class="top"><b>${esc(names(r.by))}</b><span class="stars" aria-label="${r.stars} na 5">${starStr(r.stars)}</span></div>
+      ${r.played?`<div class="hint">grane ${esc(shortDate(r.played))}</div>`:""}
+      ${(r.issues||[]).length?`<div class="issuesum">${r.issues.map(i=>`<span class="pill">${esc(i)}</span>`).join("")}</div>`:""}
+      ${r.note?`<div class="note">${esc(r.note)}</div>`:""}</article>`).join("")}</div>`:""}
+  </div>`}
+function openHall(key,name){S.hall=key;S.hallName=name||null;S.rateOpen=false;S.draft=null;renderHalls();window.scrollTo(0,0)}
+$("halls").addEventListener("click",e=>{const b=e.target.closest("[data-hall]");if(b)openHall(b.dataset.hall)});
+$("hallSearch").addEventListener("input",renderHalls);$("hallSort").addEventListener("input",renderHalls);
+$("newHallBtn").addEventListener("click",()=>{const n=$("newHall").value.trim().replace(/\s+/g," ");if(n.length<3){$("newHall").focus();return}
+  $("newHall").value="";openHall(hallKey(n),n);S.rateOpen=true;renderHalls()});
+$("hallView").addEventListener("input",e=>{if(!S.draft)return;if(e.target.id==="rateNote")S.draft.note=e.target.value;if(e.target.id==="ratePlayed")S.draft.played=e.target.value});
+$("hallView").addEventListener("click",async e=>{const t=e.target.closest("button");if(!t)return;
+  if(t.id==="hallBack"){S.hall=null;S.rateOpen=false;S.draft=null;renderHalls();return}
+  if(t.id==="rateOpen"){S.rateOpen=true;S.draft=null;renderHalls();const f=$("rateForm");if(f)f.scrollIntoView({block:"start"});return}
+  if(t.id==="rateCancel"){S.rateOpen=false;S.draft=null;renderHalls();return}
+  if(t.dataset.star!=null){S.draft.stars=+t.dataset.star;$("rateMsg").textContent="";$("hallView").querySelectorAll("[data-star]").forEach(x=>x.setAttribute("aria-pressed",x===t));return}
+  if(t.dataset.issue!=null){const i=t.dataset.issue,a=S.draft.issues;const k=a.indexOf(i);k<0?a.push(i):a.splice(k,1);t.setAttribute("aria-pressed",k<0);return}
+  const H=hallIndex(),h=H[S.hall]||{name:S.hallName||S.hall},id=(S.me+"--"+S.hall).slice(0,80),msg=$("rateMsg");
+  if(t.id==="rateSave"){const d=S.draft;
+    if(d.stars==null){msg.textContent="Wybierz ocenę od 0 do 5.";return}
+    t.disabled=true;msg.textContent="Zapisuję…";
+    try{await S.db.doc("ratings/"+id).set({hall:h.name,stars:d.stars,issues:d.issues.slice(0,20),note:d.note.trim().slice(0,1500),played:d.played||"",updated:Date.now()});
+      S.rateOpen=false;S.draft=null;toast("Zapisano ocenę");renderHalls()}
+    catch(err){t.disabled=false;if(err.code==="bad"||err.code==="locked"){logout("PIN się nie zgadza. Zaloguj się ponownie.");return}
+      msg.textContent=err.code==="bad_input"?"Nie udało się zapisać. Organizator musi uruchomić nowy SQL dla ocen w Supabase.":"Nie udało się zapisać. Spróbuj jeszcze raz."}
+    return}
+  if(t.id==="rateDel"){if(t.dataset.armed!=="1"){t.dataset.armed="1";t.textContent="Na pewno usunąć?";setTimeout(()=>{t.dataset.armed="";t.textContent="Usuń moją ocenę"},3000);return}
+    try{await S.db.doc("ratings/"+id).delete();S.rateOpen=false;S.draft=null;toast("Usunięto ocenę");renderHalls()}
+    catch(err){msg.textContent="Nie udało się usunąć."}}});
+
 /* ---------- render ---------- */
 function render(){
   const ps=playerList(),sel=$("loginWho"),keep=sel.value||(!S.authed&&S.me)||"",m=me();
@@ -563,13 +701,13 @@ function render(){
   sel.value=S.players[keep]?keep:"";
   $("meName").textContent=m?m.name:"";$("logout").hidden=!m;
   renderWeek();
-  if(S.tab==="avail")renderAvail();else if(S.tab==="team")renderTeam();else renderGames()}
+  if(S.tab==="avail")renderAvail();else if(S.tab==="team")renderTeam();else if(S.tab==="halls")renderHalls();else renderGames()}
 render();
 
 /* ---------- baza: Supabase (godziny, własne terminy) + data/pnh.json (terminy PNH) ---------- */
 const CFG={url:"https://pvrfhzphcuwyehboeipn.supabase.co",key:"sb_publishable_xzFGwmIqSxXPO4Mc2GAwBQ_GJl94YrI"};
 function makeDb(pw){
-  const L={players:[],games:[],pnh:[]};let state={players:{},games:{}},pnhDocs={},last="",writes=0;
+  const L={players:[],games:[],pnh:[],ratings:[]};let state={players:{},games:{},ratings:{}},pnhDocs={},last="",writes=0;
   async function rpc(fn,body){const h={"Content-Type":"application/json",apikey:CFG.key};if(CFG.key.startsWith("eyJ"))h.Authorization="Bearer "+CFG.key;
     const r=await fetch(CFG.url.replace(/\/+$/,"")+"/rest/v1/rpc/"+fn,{method:"POST",headers:h,body:JSON.stringify(body)});
     if(!r.ok){let j={};try{j=await r.json()}catch(e){}const m=j.message||"";const err=new Error(m||("http_"+r.status));
@@ -581,7 +719,7 @@ function makeDb(pw){
   const emit=k=>L[k].forEach(f=>f(snap(src(k))));
   async function pull(){const w=writes,rows=await rpc("siatka_get",{pw})||[];if(w!==writes)return;       // w trakcie był zapis: wynik może być stary
     const sig=JSON.stringify(rows);if(sig===last)return;last=sig;
-    const next={players:{},games:{}};rows.forEach(r=>{if(next[r.kind])next[r.kind][r.id]=r.data});state=next;emit("players");emit("games")}
+    const next={players:{},games:{},ratings:{}};rows.forEach(r=>{if(next[r.kind])next[r.kind][r.id]=r.data});state=next;emit("players");emit("games");emit("ratings")}
   async function pullPnh(){try{const r=await fetch("data/pnh.json?t="+Math.floor(Date.now()/600000),{cache:"no-store"});if(!r.ok)return;const j=await r.json();
     const next={};for(const d in (j.days||{}))next[d]={date:d,games:j.days[d],synced:j.synced};pnhDocs=next;emit("pnh")}catch(e){}}
   const tick=()=>{if(!document.hidden)pull().catch(()=>{})};
@@ -591,8 +729,8 @@ function makeDb(pw){
     start(){setInterval(tick,15000);document.addEventListener("visibilitychange",tick);setInterval(pullPnh,30*60000)},
     collection(k){return{onSnapshot(cb){L[k].push(cb);cb(snap(src(k)));return()=>{}}}},
     doc(path){const [k,id]=path.split("/");return{
-      async set(v){writes++;try{await write("siatka_put",{pw,p_kind:k,p_id:id,p_data:v,p_pin:k==="players"?S.pin:null})}finally{writes++}state[k]={...state[k],[id]:v};last="";emit(k)},
-      async delete(){writes++;try{await write("siatka_del",{pw,p_kind:k,p_id:id,p_pin:k==="players"?S.pin:null})}finally{writes++}const c={...state[k]};delete c[id];state[k]=c;last="";emit(k)}}}}}
+      async set(v){writes++;try{await write("siatka_put",{pw,p_kind:k,p_id:id,p_data:v,p_pin:k==="games"?null:S.pin})}finally{writes++}state[k]={...state[k],[id]:v};last="";emit(k)},
+      async delete(){writes++;try{await write("siatka_del",{pw,p_kind:k,p_id:id,p_pin:k==="games"?null:S.pin})}finally{writes++}const c={...state[k]};delete c[id];state[k]=c;last="";emit(k)}}}}}
 async function connect(){
   if(!/^https:\/\//.test(CFG.url)||!CFG.key||CFG.key.startsWith("__"))return null;
   document.body.classList.add("locked");
@@ -624,6 +762,7 @@ function normPlayer(x){const days={};
   db.collection("pnh").onSnapshot(snap=>{let ts=0;const out=[];snap.docs.forEach(d=>{const x=d.data()||{};ts=Math.max(ts,x.synced||0);
       (x.games||[]).forEach(g=>out.push({...g,id:"pnh-"+g.pnhId}))});
     S.pnh=out;S.pnhSynced=ts;if(S.tab!=="avail")render()},()=>{});
+  db.collection("ratings").onSnapshot(snap=>{const o={};snap.docs.forEach(d=>o[d.id]=d.data());S.ratings=o;hallCache=null;if(S.tab==="halls"&&!S.rateOpen)renderHalls();else if(S.tab==="games")renderGames()},()=>{});
   db.collection("games").onSnapshot(snap=>{S.games=snap.docs.map(d=>({...d.data(),id:d.id}));if(S.tab!=="avail")render()},()=>{});
 })();
 })();
